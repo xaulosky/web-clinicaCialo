@@ -509,7 +509,7 @@ export default function CheckoutPage() {
                         <ul className="text-sm text-green-700 mt-2 space-y-1">
                           <li>✓ <strong>Te contactaremos vía telefónica o WhatsApp</strong> para agendar tu hora luego de confirmar el pago</li>
                           <li>✓ <strong>Cupo asegurado</strong> y precio congelado</li>
-                          <li>✓ <strong>Tratamiento garantizado para iniciar en máximo 30 días</strong> desde la compra</li>
+                          <li>✓ <strong>Tienes hasta 2 meses</strong> desde la compra para agendar tu tratamiento</li>
                           <li className="mt-2 pt-2 border-t border-green-200 text-xs">Si no te contactamos dentro de las primeras 24 hrs hábiles, escríbenos a nuestro WhatsApp Oficial: <strong>+56 9 8202 8473</strong></li>
                         </ul>
                       </div>
@@ -562,7 +562,7 @@ export default function CheckoutPage() {
                       </li>
                       <li className="flex items-start gap-2">
                         <span className="text-blue-500 mt-1">•</span>
-                        <span>Los tratamientos tienen una <strong>vigencia de 90 días</strong> desde la fecha de compra, salvo indicación contraria.</span>
+                        <span>Los tratamientos deben <strong>agendarse dentro de 2 meses</strong> desde la fecha de compra, salvo indicación contraria.</span>
                       </li>
                     </ul>
                   </div>

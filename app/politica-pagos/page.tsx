@@ -138,6 +138,11 @@ export default function PoliticaPagosPage() {
                   Clínica Cialo, con cualquier medio de pago (tarjeta de débito o crédito, transferencia o
                   efectivo), y se informa antes de cada pago.
                 </p>
+                <p className="text-amber-700 text-sm mt-2">
+                  <strong>Plazo para agendar:</strong> los tratamientos comprados online deben agendarse
+                  dentro de un máximo de 2 meses desde la fecha de compra, salvo que la promoción indique
+                  otro plazo.
+                </p>
               </div>
 
               <div className="overflow-x-auto">
@@ -201,7 +206,7 @@ export default function PoliticaPagosPage() {
                     </tr>
                     <tr>
                       <td className="border border-gray-200 px-4 py-3">
-                        Tratamiento vencido (más de 90 días sin agendar)
+                        Tratamiento vencido (más de 2 meses desde la compra sin agendar)
                       </td>
                       <td className="border border-gray-200 px-4 py-3 font-semibold text-red-600">
                         Sin reembolso

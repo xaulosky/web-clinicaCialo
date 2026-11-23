@@ -78,8 +78,9 @@ export default function TerminosPage() {
               </div>
               <ul className="list-disc pl-6 text-gray-600 space-y-2">
                 <li>
-                  <strong>Validez:</strong> Los tratamientos adquiridos deben ser agendados y
-                  realizados dentro de los 90 días siguientes a la fecha de compra.
+                  <strong>Validez:</strong> Los tratamientos adquiridos deben ser agendados
+                  dentro de un máximo de 2 meses desde la fecha de compra, salvo que la promoción
+                  indique otro plazo.
                 </li>
                 <li>
                   <strong>Coordinación de citas:</strong> Es responsabilidad del cliente contactar

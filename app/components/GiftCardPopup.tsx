@@ -6,9 +6,9 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { usePathname } from 'next/navigation';
-import Link from 'next/link';
 
 const STORAGE_KEY = 'cialo_giftcard_popup_v1';
+const TIENDA_GIFTCARDS = 'https://reservas.clinios.cl/cialo/giftcards';
 const SHOW_DELAY_MS = 6000;
 const COOLDOWN_DAYS = 7;
 
@@ -115,8 +115,9 @@ export default function GiftCardPopup() {
                         ))}
                     </ul>
 
-                    <Link
-                        href="/giftcard"
+                    {/* Directo a la tienda de ClíniOS, donde se elige, se paga y se emite. */}
+                    <a
+                        href={TIENDA_GIFTCARDS}
                         onClick={dismiss}
                         className="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-full bg-gold px-6 py-3.5 text-sm font-semibold uppercase tracking-wider text-white transition-colors duration-300 hover:bg-ink"
                     >
@@ -124,7 +125,7 @@ export default function GiftCardPopup() {
                         <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2.2} viewBox="0 0 24 24" aria-hidden="true">
                             <path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
                         </svg>
-                    </Link>
+                    </a>
                     <button
                         type="button"
                         onClick={dismiss}

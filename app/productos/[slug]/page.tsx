@@ -2,9 +2,8 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import Navbar from "../../components/Navbar";
 import Footer from "../../components/Footer";
-import ProductAddToCart from "../../components/ProductAddToCart";
 import PixelViewContent from "../../components/PixelViewContent";
-import { productosData, getProductBySlug, formatPrice, Producto } from "@/data/productos";
+import { productosData, getProductBySlug, Producto } from "@/data/productos";
 
 interface PageProps {
     params: Promise<{ slug: string }>;
@@ -72,7 +71,6 @@ export default async function ProductoPage({ params }: PageProps) {
             <PixelViewContent
                 id={producto.id}
                 name={`${producto.name} - ${producto.brand}`}
-                value={producto.price}
                 category={producto.category}
             />
             <Navbar />
@@ -135,42 +133,19 @@ export default async function ProductoPage({ params }: PageProps) {
                                 </p>
                             </div>
 
-                            {/* Precio */}
+                            {/* Disponibilidad (catálogo: sin precio ni compra online) */}
                             <div className="bg-white p-6 rounded-sm shadow-sm border border-gray-100">
-                                <div className="flex items-center justify-between">
-                                    <div>
-                                        <p className="text-sm text-gray-400 mb-1">Precio</p>
-                                        <p className="text-4xl font-bold text-cialo-gray">
-                                            {formatPrice(producto.price)}
-                                        </p>
-                                    </div>
-                                    <div className="text-right">
-                                        <p className="text-xs text-gray-400">Disponible en clínica</p>
-                                        <p className="text-sm text-green-600 font-medium flex items-center gap-1 justify-end">
-                                            <span className="w-2 h-2 bg-green-500 rounded-full"></span>
-                                            En stock
-                                        </p>
-                                    </div>
-                                </div>
+                                <p className="text-sm font-semibold text-cialo-gray mb-1">Disponible en Clínica Cialo</p>
+                                <p className="text-sm text-gray-500">
+                                    Consulta precio y disponibilidad por WhatsApp o en tu próxima visita a la clínica.
+                                </p>
                             </div>
 
                             {/* Botones de Acción */}
                             <div className="space-y-4">
-                                {/* Agregar al Carrito */}
-                                <ProductAddToCart 
-                                    producto={{
-                                        id: producto.id,
-                                        name: producto.name,
-                                        price: producto.price,
-                                        brand: producto.brand,
-                                        category: producto.category,
-                                        slug: producto.slug,
-                                    }}
-                                />
-                                
                                 <div className="flex flex-col sm:flex-row gap-4">
                                     <a
-                                        href={`https://wa.me/56982028473?text=Hola,%20me%20interesa%20el%20producto%20${encodeURIComponent(producto.name)}%20de%20${encodeURIComponent(producto.brand)}%20(${formatPrice(producto.price)})`}
+                                        href={`https://wa.me/56982028473?text=Hola,%20me%20interesa%20el%20producto%20${encodeURIComponent(producto.name)}%20de%20${encodeURIComponent(producto.brand)}`}
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         className="flex-1 flex items-center justify-center gap-2 bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors"
@@ -342,9 +317,7 @@ function ProductCardMini({ product }: { product: Producto }) {
             <p className="text-xs text-gray-500 mb-3 line-clamp-2 grow">
                 {product.description}
             </p>
-            <p className="text-lg font-bold text-cialo-gray">
-                {formatPrice(product.price)}
-            </p>
+            <p className="text-sm font-semibold text-cialo-gold">Ver producto →</p>
         </Link>
     );
 }

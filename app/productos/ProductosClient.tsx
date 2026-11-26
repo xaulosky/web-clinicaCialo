@@ -4,11 +4,11 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
-import { productosData, getBrands, formatPrice, Producto } from "@/data/productos";
+import { productosData, getBrands, Producto } from "@/data/productos";
 
+// Catálogo: los productos se muestran sin precio y no se venden online.
 export default function ProductosPage() {
     const [selectedBrands, setSelectedBrands] = useState<string[]>([]);
-    const [maxPrice, setMaxPrice] = useState(150000);
     const [searchQuery, setSearchQuery] = useState("");
     const [filteredProducts, setFilteredProducts] = useState<Producto[]>(productosData);
     const [showMobileFilters, setShowMobileFilters] = useState(false);
@@ -19,18 +19,17 @@ export default function ProductosPage() {
         const filtered = productosData.filter((item) => {
             const matchBrand =
                 selectedBrands.length === 0 || selectedBrands.includes(item.brand);
-            const matchPrice = item.price <= maxPrice;
             const term = searchQuery.toLowerCase();
             const matchSearch =
                 item.name.toLowerCase().includes(term) ||
                 item.description.toLowerCase().includes(term) ||
                 item.brand.toLowerCase().includes(term);
 
-            return matchBrand && matchPrice && matchSearch;
+            return matchBrand && matchSearch;
         });
 
         setFilteredProducts(filtered);
-    }, [selectedBrands, maxPrice, searchQuery]);
+    }, [selectedBrands, searchQuery]);
 
     const handleBrandToggle = (brand: string) => {
         if (selectedBrands.includes(brand)) {
@@ -42,7 +41,6 @@ export default function ProductosPage() {
 
     const resetFilters = () => {
         setSelectedBrands([]);
-        setMaxPrice(150000);
         setSearchQuery("");
     };
 
@@ -145,26 +143,6 @@ export default function ProductosPage() {
                                                 </span>
                                             </label>
                                         ))}
-                                    </div>
-                                </div>
-
-                                {/* Price Range */}
-                                <div>
-                                    <h4 className="text-sm font-bold text-cialo-gray uppercase tracking-wider mb-3">
-                                        Precio máximo
-                                    </h4>
-                                    <input
-                                        type="range"
-                                        min="5000"
-                                        max="150000"
-                                        step="5000"
-                                        value={maxPrice}
-                                        onChange={(e) => setMaxPrice(Number(e.target.value))}
-                                        className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-cialo-gold"
-                                    />
-                                    <div className="flex justify-between text-xs text-gray-500 mt-2">
-                                        <span>$5.000</span>
-                                        <span className="font-bold text-cialo-gray">{formatPrice(maxPrice)}</span>
                                     </div>
                                 </div>
                             </div>
@@ -284,9 +262,7 @@ function ProductCard({ product }: { product: Producto }) {
 
             {/* Footer */}
             <div className="mt-auto border-t border-gray-100 pt-4 flex justify-between items-center">
-                <span className="text-xl font-bold text-cialo-gray">
-                    {formatPrice(product.price)}
-                </span>
+                <span className="text-xs text-gray-500">Disponible en clínica</span>
                 <span className="bg-cialo-gray text-white px-4 py-2 rounded-sm text-sm font-medium group-hover:bg-cialo-gold transition-colors flex items-center gap-2">
                     Ver más
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

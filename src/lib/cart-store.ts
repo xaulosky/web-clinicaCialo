@@ -32,6 +32,9 @@ export const useCartStore = create<CartStore>()(
       isOpen: false,
 
       addItem: (item) => {
+        // Los productos se muestran solo como catálogo: no se venden online.
+        if (item.type === 'producto') return;
+
         // Meta Pixel: evento de conversión AddToCart
         trackAddToCart({
           id: item.id,
@@ -122,6 +125,11 @@ export const useCartStore = create<CartStore>()(
     {
       name: 'cialo-cart', // Nombre para localStorage
       partialize: (state) => ({ items: state.items }), // Solo persistir items
+      // Saca productos que hayan quedado guardados de antes: ya no se venden online.
+      merge: (persisted, current) => ({
+        ...current,
+        items: ((persisted as Partial<CartStore>)?.items ?? []).filter((i) => i.type !== 'producto'),
+      }),
     }
   )
 );

@@ -242,6 +242,16 @@ const ofertas: OfertaNavidad[] = [
         incluye: ['Láser CO₂ CoolPeel', 'Exosomas', 'Requiere evaluación'],
     },
     {
+        id: 'navidad-26-co2-intimo',
+        nombre: 'Láser CO₂ Intravaginal',
+        descripcion: 'Láser CO₂ para la sequedad y la atrofia vaginal.',
+        opciones: precioUnico(450000, 500000),
+        imagen: `${IMG}/intimo.webp`,
+        categoria: 'Ginecoestética',
+        duracion: '20 a 30 min',
+        incluye: ['3 sesiones', 'Requiere evaluación'],
+    },
+    {
         id: 'navidad-26-hydrafacial',
         nombre: 'Limpieza HydraFacial',
         descripcion: 'Limpieza, exfoliación, extracción e hidratación en una sola sesión.',

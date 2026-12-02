@@ -120,6 +120,28 @@ function textoDescuento(opciones: Opcion[]): string {
     return pcts.every((p) => p === max) ? `${max}%` : `Hasta ${max}%`;
 }
 
+/** Las zonas en que se agrupan los packs, por lo que dice su nombre: la primera que calza. */
+const ZONAS: [string, RegExp][] = [
+    ['Cuerpo completo', /cuerpo completo/],
+    ['Zona íntima y glúteos', /rebaje|gluteo|perianal/],
+    ['Piernas y pies', /pierna|pies/],
+    ['Brazos y axilas', /brazo|axila|mano/],
+    ['Torso y espalda', /torax|abdomen|linea alba|areola|espalda|cuello posterior/],
+    ['Rostro y cuello', /./],
+];
+/** Con menos opciones que estas no hace falta agrupar. */
+const MINIMO_POR_ZONAS = 12;
+
+/** Los packs de depilación, por zona y en el orden de `ZONAS`. `null`: se muestran en una sola lista. */
+function porZonas(oferta: OfertaNavidad): [string, Opcion[]][] | null {
+    if (oferta.categoria !== 'Depilación Láser' || oferta.opciones.length < MINIMO_POR_ZONAS) return null;
+    const zonaDe = (o: Opcion) => {
+        const nombre = o.nombre.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+        return ZONAS.find(([, patron]) => patron.test(nombre))?.[0];
+    };
+    return ZONAS.map(([zona]): [string, Opcion[]] => [zona, oferta.opciones.filter((o) => zonaDe(o) === zona)]).filter(([, opciones]) => opciones.length > 0);
+}
+
 /** Las ofertas con lo que ClíniOS vende hoy: sus opciones y precios, sin las apagadas y con las nuevas de la campaña. */
 function conClinios(promos: PromoClinios[]): OfertaNavidad[] {
     const deCampana = promos.filter((p) => p.codigo.startsWith(PREFIJO_CAMPANA));
@@ -159,7 +181,7 @@ const ofertas: OfertaNavidad[] = [
         descripcion: 'Packs de depilación láser Soprano Titanium para la zona que elijas.',
         imagen: `${IMG}/depilacion.webp`,
         categoria: 'Depilación Láser',
-        incluye: ['Todos los packs por zona', 'Láser Soprano Titanium'],
+        incluye: [],
         etiquetaPacks: 'Elige tu pack',
         opciones: conPorcentaje(PACKS_DEPILACION, 15),
     },
@@ -284,13 +306,23 @@ export default function NavidadClient() {
         return () => control.abort();
     }, []);
 
-    // Popup navideño: una vez por sesión, a los pocos segundos.
+    // Popup navideño: una vez por sesión, a los pocos segundos y solo si la persona sigue en la portada.
     useEffect(() => {
         try {
             if (sessionStorage.getItem(POPUP_KEY)) return;
         } catch {}
-        const t = setTimeout(() => setPopupOpen(true), 4000);
-        return () => clearTimeout(t);
+        const soltar = () => {
+            clearTimeout(t);
+            window.removeEventListener('scroll', soltar);
+            window.removeEventListener('pointerdown', soltar);
+        };
+        const t = setTimeout(() => {
+            soltar();
+            setPopupOpen(true);
+        }, 4000);
+        window.addEventListener('scroll', soltar, { passive: true });
+        window.addEventListener('pointerdown', soltar);
+        return soltar;
     }, []);
 
     const cerrarPopup = useCallback(() => {
@@ -324,6 +356,22 @@ export default function NavidadClient() {
     const opcionElegida = (oferta: OfertaNavidad) =>
         oferta.opciones.length === 1 ? oferta.opciones[0] : oferta.opciones.find((x) => x.id === packSeleccionado[oferta.id]);
 
+    const opcionDeLista = (p: Opcion) => (
+        <option key={p.id} value={p.id}>
+            {p.nombre} — {formatPrice(p.precio)}
+        </option>
+    );
+
+    /** Sin opción elegida, el botón abre la lista en vez de quedar apagado. */
+    const abrirLista = (id: string) => {
+        const lista = document.getElementById(`pack-${id}`);
+        if (!(lista instanceof HTMLSelectElement)) return;
+        lista.focus();
+        try {
+            lista.showPicker();
+        } catch {}
+    };
+
     const handleBuy = (oferta: OfertaNavidad) => {
         const elegida = opcionElegida(oferta);
         if (!elegida) return;
@@ -335,7 +383,7 @@ export default function NavidadClient() {
             <Navbar transparent />
 
             {/* ── HERO ── */}
-            <section className="relative flex min-h-[88vh] items-center overflow-hidden bg-ink text-white">
+            <section className="relative flex min-h-[62svh] items-center md:min-h-[78vh] overflow-hidden bg-ink text-white">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                     src={`${IMG}/hero.webp`}
@@ -346,29 +394,29 @@ export default function NavidadClient() {
                 <div className="absolute inset-0 bg-gradient-to-r from-ink via-ink/85 to-ink/10" aria-hidden="true" />
                 <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-ink/70 to-transparent" aria-hidden="true" />
 
-                <div className="relative z-10 mx-auto w-full max-w-7xl px-5 pb-20 pt-36 lg:px-8">
+                <div className="relative z-10 mx-auto w-full max-w-7xl px-5 pb-12 pt-28 md:pb-20 md:pt-36 lg:px-8">
                     <div className="max-w-xl">
                         <p className="text-[11px] font-semibold uppercase tracking-[0.4em] text-gold">Navidad CIALO · 2026</p>
-                        <h1 className="mt-6 font-[family-name:var(--font-italiana)] text-5xl leading-[1.05] md:text-7xl">
+                        <h1 className="mt-4 font-[family-name:var(--font-italiana)] text-5xl leading-[1.05] md:text-7xl">
                             Regala bienestar
                             <span className="block italic text-goldlt">esta Navidad</span>
                         </h1>
-                        <div className="mt-8 h-px w-20 bg-gold" aria-hidden="true" />
-                        <p className="mt-8 max-w-md text-lg font-light leading-relaxed text-white/75">
+                        <div className="mt-6 h-px w-20 bg-gold md:mt-8" aria-hidden="true" />
+                        <p className="mt-6 max-w-md text-base font-light leading-relaxed text-white/75 md:mt-8 md:text-lg">
                             Gift cards y tratamientos seleccionados para regalar, o para regalarte, en Clínica CIALO, Los Ángeles.
                         </p>
-                        <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-                            <a
-                                href={TIENDA_GIFTCARDS}
-                                className="inline-flex items-center justify-center rounded-full bg-gold px-8 py-4 text-xs font-semibold uppercase tracking-[0.2em] text-ink transition-colors duration-300 hover:bg-white"
-                            >
-                                Comprar Gift Card
-                            </a>
+                        <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                             <a
                                 href="#promociones"
-                                className="inline-flex items-center justify-center rounded-full border border-white/25 px-8 py-4 text-xs font-semibold uppercase tracking-[0.2em] text-white transition-colors duration-300 hover:border-gold hover:text-gold"
+                                className="inline-flex items-center justify-center rounded-full bg-gold px-8 py-4 text-xs font-semibold uppercase tracking-[0.2em] text-ink transition-colors duration-300 hover:bg-white"
                             >
                                 Ver promociones
+                            </a>
+                            <a
+                                href={TIENDA_GIFTCARDS}
+                                className="inline-flex items-center justify-center rounded-full border border-white/25 px-8 py-4 text-xs font-semibold uppercase tracking-[0.2em] text-white transition-colors duration-300 hover:border-gold hover:text-gold"
+                            >
+                                Comprar Gift Card
                             </a>
                         </div>
                     </div>
@@ -387,16 +435,162 @@ export default function NavidadClient() {
                 </ul>
             </div>
 
+            {/* ── PROMOCIONES ── */}
+            <section id="promociones" className="scroll-mt-16 py-10 md:scroll-mt-24 md:py-24">
+                <div className="mx-auto max-w-7xl px-5 lg:px-8">
+                    <div className="mx-auto max-w-2xl text-center">
+                        <p className="text-[11px] font-semibold uppercase tracking-[0.4em] text-gold-dark">Promociones de Navidad</p>
+                        <h2 className="mt-4 font-[family-name:var(--font-italiana)] text-4xl leading-tight text-ink md:text-5xl">
+                            Para regalar o regalarte
+                        </h2>
+                        <p className="mt-5 font-light leading-relaxed text-olive">
+                            Paga online, congela el precio y agenda después.{cierre ? ` Válidas hasta el ${cierre}.` : ''}
+                        </p>
+                    </div>
+
+                    <nav className="-mx-5 mt-8 flex gap-x-7 overflow-x-auto border-b border-ink/10 px-5 [scrollbar-width:none] md:mx-0 md:mt-12 md:flex-wrap md:justify-center md:gap-x-8 md:px-0" aria-label="Categorías">
+                        {categorias.map((c) => (
+                            <button
+                                key={c}
+                                type="button"
+                                onClick={() => setFiltro(c)}
+                                className={`-mb-px shrink-0 whitespace-nowrap border-b-2 pb-3 pt-2 text-xs font-semibold uppercase tracking-[0.15em] transition-colors ${filtro === c ? 'border-gold text-ink' : 'border-transparent text-olive hover:text-ink'}`}
+                            >
+                                {c}
+                            </button>
+                        ))}
+                    </nav>
+
+                    {!vigente && (
+                        <div className="mx-auto mt-10 max-w-2xl rounded-2xl border border-gold/40 bg-white p-6 text-center">
+                            <p className="font-semibold text-ink">Las promociones de Navidad ya finalizaron.</p>
+                            <p className="mt-1 text-sm text-olive">Las gift cards siguen disponibles todo el año.</p>
+                        </div>
+                    )}
+
+                    <div className="mt-8 grid gap-5 md:mt-12 md:grid-cols-2 md:gap-8 lg:grid-cols-3">
+                        {ofertasFiltradas.map((o) => {
+                            const elegida = opcionElegida(o);
+                            const descuento = textoDescuento(o.opciones);
+                            const zonas = porZonas(o);
+                            const insignia = o.etiqueta ?? (descuento ? `${descuento} off` : 'Precio Navidad');
+                            return (
+                                <article key={o.id} className="group grid grid-cols-[7.5rem_1fr] overflow-hidden rounded-2xl bg-white shadow-[0_1px_0_rgba(27,26,24,0.06)] ring-1 ring-ink/5 transition-shadow duration-300 hover:shadow-xl md:flex md:flex-col">
+                                    <div className="relative overflow-hidden md:aspect-[4/3]">
+                                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                                        <img
+                                            src={o.imagen}
+                                            alt=""
+                                            className={`absolute inset-0 h-full w-full transition-transform duration-700 group-hover:scale-105 ${o.imagenCompleta ? 'bg-white object-contain p-2 md:p-4' : 'object-cover'}`}
+                                            loading="lazy"
+                                        />
+                                        {insignia && (
+                                            <span className="absolute left-4 top-4 hidden rounded-full bg-white/90 md:block px-3 py-1 text-[10px] font-bold uppercase tracking-[0.15em] text-ink backdrop-blur-sm">
+                                                {insignia}
+                                            </span>
+                                        )}
+                                    </div>
+                                    <div className="min-w-0 p-4 md:px-7 md:pb-0 md:pt-7">
+                                        {insignia && <p className="mb-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-gold-dark md:hidden">{insignia}</p>}
+                                        <p className="hidden text-[10px] font-semibold uppercase tracking-[0.2em] text-gold-dark md:block">
+                                            {[o.categoria === o.nombre ? '' : o.categoria, o.duracion].filter(Boolean).join(' · ') || ' '}
+                                        </p>
+                                        <h3 className="font-[family-name:var(--font-italiana)] text-xl leading-snug text-ink md:mt-2 md:text-2xl">{o.nombre}</h3>
+                                        <p className="mt-1.5 text-sm font-light leading-snug text-olive md:mt-2 md:leading-relaxed">{o.descripcion}</p>
+                                        {o.incluye.length > 0 && <p className="mt-1.5 text-xs leading-snug text-ink/75 md:mt-2 md:text-sm">{o.incluye.join(' · ')}</p>}
+                                    </div>
+                                    <div className="col-span-2 px-4 pb-2 pt-4 md:mt-auto md:px-7 md:pb-7 md:pt-5">
+                                        {o.opciones.length > 1 ? (
+                                            <>
+                                                <label htmlFor={`pack-${o.id}`} className="sr-only">
+                                                    {o.etiquetaPacks ?? 'Elige una opción'}
+                                                </label>
+                                                <select
+                                                    id={`pack-${o.id}`}
+                                                    value={elegida?.id ?? ''}
+                                                    onChange={(e) => setPackSeleccionado((prev) => ({ ...prev, [o.id]: e.target.value }))}
+                                                    className="w-full rounded-xl border border-ink/15 bg-cream px-4 py-3 text-base text-ink focus:border-gold focus:outline-none md:text-sm"
+                                                >
+                                                    <option value="" disabled>{o.etiquetaPacks ?? 'Elige una opción'}</option>
+                                                    {zonas === null
+                                                        ? o.opciones.map(opcionDeLista)
+                                                        : zonas.map(([zona, opciones]) => (
+                                                              <optgroup key={zona} label={zona}>
+                                                                  {opciones.map(opcionDeLista)}
+                                                              </optgroup>
+                                                          ))}
+                                                </select>
+                                                <div className="mt-3 flex items-baseline gap-3 border-t border-ink/10 pt-3 md:mt-4 md:pt-4">
+                                                    {elegida ? (
+                                                        <Precio opcion={elegida} />
+                                                    ) : (
+                                                        <>
+                                                            <span className="text-sm text-olive">Desde</span>
+                                                            <Precio opcion={o.opciones.reduce((min, x) => (x.precio < min.precio ? x : min))} />
+                                                        </>
+                                                    )}
+                                                </div>
+                                            </>
+                                        ) : (
+                                            <div className="flex items-baseline gap-3 border-t border-ink/10 pt-3 md:pt-4">
+                                                {elegida && <Precio opcion={elegida} />}
+                                            </div>
+                                        )}
+                                        <button
+                                            type="button"
+                                            onClick={() => (elegida ? handleBuy(o) : abrirLista(o.id))}
+                                            disabled={!vigente}
+                                            className="mt-4 w-full rounded-full bg-ink py-3.5 text-xs font-semibold uppercase tracking-[0.2em] text-white transition-colors duration-300 hover:bg-gold disabled:cursor-not-allowed disabled:bg-ink/15 disabled:text-ink/40"
+                                        >
+                                            {!vigente ? 'Finalizada' : elegida ? 'Comprar' : (o.etiquetaPacks ?? 'Elige una opción')}
+                                        </button>
+                                        <a
+                                            href={`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`Hola, quiero consultar por la promo de Navidad: ${o.nombre}`)}`}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="mt-1 block py-2.5 text-center text-xs text-olive transition-colors hover:text-gold-dark"
+                                        >
+                                            Consultar por WhatsApp
+                                        </a>
+                                    </div>
+                                </article>
+                            );
+                        })}
+                    </div>
+                </div>
+            </section>
+
+            {/* ── CONDICIONES ── */}
+            <section className="border-y border-ink/10 bg-white py-12 md:py-16">
+                <div className="mx-auto max-w-4xl px-5 lg:px-8">
+                    <p className="text-center text-[11px] font-semibold uppercase tracking-[0.4em] text-gold-dark">Condiciones</p>
+                    <ul className="mt-8 grid gap-x-10 gap-y-3 text-sm font-light leading-relaxed text-olive md:grid-cols-2">
+                        <li>Promociones válidas para compras online{cierre ? ` hasta el ${cierre} o` : ''} hasta agotar cupos.</li>
+                        <li>Tienes un máximo de 2 meses desde la compra para agendar tu tratamiento.</li>
+                        <li>Algunos tratamientos requieren una evaluación previa con el profesional.</li>
+                        <li>Agendamiento según la disponibilidad de los profesionales.</li>
+                        <li>No acumulable con otros descuentos, cupones ni convenios.</li>
+                        <li>
+                            Aplica nuestra{' '}
+                            <Link href="/politica-pagos/" className="font-medium text-gold-dark underline-offset-4 hover:underline">
+                                Política de Pagos y Devoluciones
+                            </Link>
+                            .
+                        </li>
+                    </ul>
+                </div>
+            </section>
+
             {/* ── GIFT CARD ── */}
-            <section className="bg-white py-24">
-                <div className="mx-auto grid max-w-6xl items-center gap-14 px-5 lg:grid-cols-2 lg:px-8">
+            <section className="py-14 md:py-24">
+                <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 lg:gap-14 lg:grid-cols-2 lg:px-8">
                     <div className="relative">
                         <div className="absolute -left-4 -top-4 h-full w-full rounded-3xl border border-gold/30" aria-hidden="true" />
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                             src={`${IMG}/giftcard.webp`}
                             alt="Gift Card de Clínica CIALO con sobre y cinta dorada"
-                            className="relative aspect-square w-full rounded-3xl object-cover shadow-xl"
+                            className="relative aspect-[4/3] w-full rounded-3xl lg:aspect-square object-cover shadow-xl"
                             loading="lazy"
                         />
                     </div>
@@ -409,7 +603,7 @@ export default function NavidadClient() {
                             Elige un monto o un tratamiento, escribe tu mensaje y recíbela al instante por correo, lista para regalar. Quien la recibe agenda su hora.
                         </p>
 
-                        <dl className="mt-10 divide-y divide-ink/10 border-y border-ink/10">
+                        <dl className="mt-8 divide-y divide-ink/10 border-y border-ink/10">
                             {IDEAS_GIFTCARD.map((i) => (
                                 <div key={i.para} className="flex flex-col gap-1 py-4 sm:flex-row sm:items-baseline sm:justify-between">
                                     <dt className="text-sm font-semibold text-ink">{i.para}</dt>
@@ -431,157 +625,8 @@ export default function NavidadClient() {
                 </div>
             </section>
 
-            {/* ── PROMOCIONES ── */}
-            <section id="promociones" className="scroll-mt-24 py-24">
-                <div className="mx-auto max-w-7xl px-5 lg:px-8">
-                    <div className="mx-auto max-w-2xl text-center">
-                        <p className="text-[11px] font-semibold uppercase tracking-[0.4em] text-gold-dark">Promociones de Navidad</p>
-                        <h2 className="mt-4 font-[family-name:var(--font-italiana)] text-4xl leading-tight text-ink md:text-5xl">
-                            Para regalar o regalarte
-                        </h2>
-                        <p className="mt-5 font-light leading-relaxed text-olive">
-                            Paga online, congela el precio y agenda después.{cierre ? ` Válidas hasta el ${cierre}.` : ''}
-                        </p>
-                    </div>
-
-                    <nav className="mt-12 flex flex-wrap justify-center gap-x-8 gap-y-3 border-b border-ink/10" aria-label="Categorías">
-                        {categorias.map((c) => (
-                            <button
-                                key={c}
-                                type="button"
-                                onClick={() => setFiltro(c)}
-                                className={`-mb-px border-b-2 pb-3 text-xs font-semibold uppercase tracking-[0.15em] transition-colors ${filtro === c ? 'border-gold text-ink' : 'border-transparent text-olive hover:text-ink'}`}
-                            >
-                                {c}
-                            </button>
-                        ))}
-                    </nav>
-
-                    {!vigente && (
-                        <div className="mx-auto mt-10 max-w-2xl rounded-2xl border border-gold/40 bg-white p-6 text-center">
-                            <p className="font-semibold text-ink">Las promociones de Navidad ya finalizaron.</p>
-                            <p className="mt-1 text-sm text-olive">Las gift cards siguen disponibles todo el año.</p>
-                        </div>
-                    )}
-
-                    <div className="mt-12 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-                        {ofertasFiltradas.map((o) => {
-                            const elegida = opcionElegida(o);
-                            const descuento = textoDescuento(o.opciones);
-                            const insignia = o.etiqueta ?? (descuento ? `${descuento} off` : 'Precio Navidad');
-                            return (
-                                <article key={o.id} className="group flex flex-col overflow-hidden rounded-2xl bg-white shadow-[0_1px_0_rgba(27,26,24,0.06)] ring-1 ring-ink/5 transition-shadow duration-300 hover:shadow-xl">
-                                    <div className="relative aspect-[4/3] overflow-hidden">
-                                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                                        <img
-                                            src={o.imagen}
-                                            alt=""
-                                            className={`h-full w-full transition-transform duration-700 group-hover:scale-105 ${o.imagenCompleta ? 'bg-white object-contain p-4' : 'object-cover'}`}
-                                            loading="lazy"
-                                        />
-                                        {insignia && (
-                                            <span className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.15em] text-ink backdrop-blur-sm">
-                                                {insignia}
-                                            </span>
-                                        )}
-                                    </div>
-                                    <div className="flex flex-1 flex-col p-7">
-                                        <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-gold-dark">
-                                            {[o.categoria, o.duracion].filter(Boolean).join(' · ')}
-                                        </p>
-                                        <h3 className="mt-3 font-[family-name:var(--font-italiana)] text-2xl leading-snug text-ink">{o.nombre}</h3>
-                                        <p className="mt-3 text-sm font-light leading-relaxed text-olive">{o.descripcion}</p>
-                                        <ul className="mt-5 space-y-2">
-                                            {o.incluye.map((i) => (
-                                                <li key={i} className="flex items-center gap-2.5 text-sm text-ink/75">
-                                                    <Check />
-                                                    {i}
-                                                </li>
-                                            ))}
-                                        </ul>
-
-                                        <div className="mt-auto pt-7">
-                                            {o.opciones.length > 1 ? (
-                                                <>
-                                                    <label htmlFor={`pack-${o.id}`} className="mb-2 block text-[10px] font-semibold uppercase tracking-[0.2em] text-olive">
-                                                        {o.etiquetaPacks ?? 'Elige una opción'}
-                                                    </label>
-                                                    <select
-                                                        id={`pack-${o.id}`}
-                                                        value={elegida?.id ?? ''}
-                                                        onChange={(e) => setPackSeleccionado((prev) => ({ ...prev, [o.id]: e.target.value }))}
-                                                        className="w-full rounded-xl border border-ink/15 bg-cream px-4 py-3 text-sm text-ink focus:border-gold focus:outline-none"
-                                                    >
-                                                        <option value="" disabled>Selecciona…</option>
-                                                        {o.opciones.map((p) => (
-                                                            <option key={p.id} value={p.id}>
-                                                                {p.nombre} — {formatPrice(p.precio)}
-                                                            </option>
-                                                        ))}
-                                                    </select>
-                                                    <div className="mt-4 flex items-baseline gap-3 border-t border-ink/10 pt-4">
-                                                        {elegida ? (
-                                                            <Precio opcion={elegida} />
-                                                        ) : (
-                                                            <span className="text-sm text-olive">
-                                                                {descuento ? `${descuento} de descuento sobre la opción que elijas` : 'Elige una opción para ver su precio'}
-                                                            </span>
-                                                        )}
-                                                    </div>
-                                                </>
-                                            ) : (
-                                                <div className="flex items-baseline gap-3 border-t border-ink/10 pt-4">
-                                                    {elegida && <Precio opcion={elegida} />}
-                                                </div>
-                                            )}
-                                            <button
-                                                type="button"
-                                                onClick={() => handleBuy(o)}
-                                                disabled={!vigente || !elegida}
-                                                className="mt-5 w-full rounded-full bg-ink py-3.5 text-xs font-semibold uppercase tracking-[0.2em] text-white transition-colors duration-300 hover:bg-gold disabled:cursor-not-allowed disabled:bg-ink/15 disabled:text-ink/40"
-                                            >
-                                                {vigente ? 'Comprar' : 'Finalizada'}
-                                            </button>
-                                            <a
-                                                href={`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`Hola, quiero consultar por la promo de Navidad: ${o.nombre}`)}`}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                className="mt-3 block text-center text-xs text-olive transition-colors hover:text-gold-dark"
-                                            >
-                                                Consultar por WhatsApp
-                                            </a>
-                                        </div>
-                                    </div>
-                                </article>
-                            );
-                        })}
-                    </div>
-                </div>
-            </section>
-
-            {/* ── CONDICIONES ── */}
-            <section className="border-t border-ink/10 bg-white py-16">
-                <div className="mx-auto max-w-4xl px-5 lg:px-8">
-                    <p className="text-center text-[11px] font-semibold uppercase tracking-[0.4em] text-gold-dark">Condiciones</p>
-                    <ul className="mt-8 grid gap-x-10 gap-y-3 text-sm font-light leading-relaxed text-olive md:grid-cols-2">
-                        <li>Promociones válidas para compras online{cierre ? ` hasta el ${cierre} o` : ''} hasta agotar cupos.</li>
-                        <li>Tienes un máximo de 2 meses desde la compra para agendar tu tratamiento.</li>
-                        <li>Algunos tratamientos requieren una evaluación previa con el profesional.</li>
-                        <li>Agendamiento según la disponibilidad de los profesionales.</li>
-                        <li>No acumulable con otros descuentos, cupones ni convenios.</li>
-                        <li>
-                            Aplica nuestra{' '}
-                            <Link href="/politica-pagos/" className="font-medium text-gold-dark underline-offset-4 hover:underline">
-                                Política de Pagos y Devoluciones
-                            </Link>
-                            .
-                        </li>
-                    </ul>
-                </div>
-            </section>
-
             {/* ── CTA FINAL ── */}
-            <section className="relative overflow-hidden bg-ink py-28 text-center text-white">
+            <section className="relative overflow-hidden bg-ink py-16 text-center text-white md:py-28">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={`${IMG}/giftcard.webp`} alt="" className="absolute inset-0 h-full w-full object-cover opacity-25" loading="lazy" />
                 <div className="absolute inset-0 bg-ink/60" aria-hidden="true" />

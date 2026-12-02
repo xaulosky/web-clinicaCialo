@@ -212,7 +212,7 @@ const ofertas: OfertaNavidad[] = [
         id: 'navidad-26-juvelook',
         nombre: 'Juvelook',
         descripcion: 'Bioestimulador que mejora la firmeza y la calidad de la piel.',
-        opciones: precioUnico(360000, 400000),
+        opciones: precioUnico(400000, 440000),
         imagen: '/tratamientos/juvelook/1.webp',
         categoria: 'Facial',
         duracion: '30 min',

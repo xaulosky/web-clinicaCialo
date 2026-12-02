@@ -4,13 +4,13 @@ import { useState, useEffect, useCallback, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import Navbar from '@/app/components/Navbar';
 import Footer from '@/app/components/Footer';
-import { useRouter } from 'next/navigation';
-import { useCartStore } from '@/lib/cart-store';
 import { tratamientosData } from '@/data/tratamientos';
 
 /** Cierre de la campaña: desde este momento la página deja de vender tratamientos (las gift cards siguen). */
 const NAVIDAD_DEADLINE = new Date('2026-12-24T23:59:59-03:00');
 const TIENDA_GIFTCARDS = 'https://reservas.clinios.cl/cialo/giftcards';
+/** Las promos se compran y se pagan en ClíniOS: el id de la oferta es el código de la promoción allá. */
+const TIENDA_PROMOS = 'https://reservas.clinios.cl/cialo/promociones';
 const WHATSAPP = '56982028473';
 const POPUP_KEY = 'cialo_navidad_popup_2026';
 const IMG = '/navidad-2026';
@@ -82,6 +82,18 @@ const OPCIONES_CLATUU = [
 /** Precio con descuento, redondeado a la centena. */
 function conDescuento(precio: number, pct: number): number {
     return Math.round((precio * (100 - pct)) / 100 / 100) * 100;
+}
+
+/** El id de una opción en ClíniOS: "Axilas (6 sesiones)" -> "axilas-6-sesiones". */
+function idOpcion(nombre: string): string {
+    return nombre
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '')
+        .slice(0, 60)
+        .replace(/-$/, '');
 }
 
 function formatPrice(price: number): string {
@@ -203,7 +215,7 @@ const IDEAS_GIFTCARD = [
     { para: 'Si no sabes qué regalar', idea: 'Un monto libre para que elija' },
 ];
 
-const GARANTIAS = ['Hasta 12 cuotas', 'Pago seguro online', 'Agenda hasta 2 meses después'];
+const GARANTIAS = ['Paga con Mercado Pago', 'Pago seguro online', 'Agenda hasta 2 meses después'];
 
 function Check() {
     return (
@@ -214,9 +226,6 @@ function Check() {
 }
 
 export default function NavidadClient() {
-    const router = useRouter();
-    const addItem = useCartStore((state) => state.addItem);
-
     // true solo en el navegador: la vigencia depende de la hora del visitante, no de la del build.
     const mounted = useSyncExternalStore(() => () => {}, () => true, () => false);
     const [filtro, setFiltro] = useState('Todas');
@@ -256,15 +265,7 @@ export default function NavidadClient() {
     const handleBuy = (oferta: OfertaNavidad) => {
         const pack = oferta.packs ? oferta.packs[packSeleccionado[oferta.id] ?? -1] : undefined;
         if (oferta.packs && !pack) return;
-        addItem({
-            id: pack ? `${oferta.id}-${packSeleccionado[oferta.id]}` : oferta.id,
-            name: pack ? `${oferta.nombre} ${pack.nombre} (Navidad -${oferta.descuento}%)` : `${oferta.nombre} (Navidad)`,
-            price: pack ? conDescuento(pack.precio, oferta.descuento) : oferta.precioOferta,
-            type: 'tratamiento',
-            image: oferta.imagen,
-            categoria: oferta.categoria,
-        });
-        router.push('/checkout');
+        window.location.assign(`${TIENDA_PROMOS}/${oferta.id}${pack ? `?opcion=${idOpcion(pack.nombre)}` : ''}`);
     };
 
     const vigente = !mounted || new Date() < NAVIDAD_DEADLINE;

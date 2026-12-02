@@ -28,6 +28,18 @@ export interface Promocion {
 }
 
 export const promocionesData: Promocion[] = [
+    // Campaña hasta el 24-12-2026: después, poner activa: false.
+    {
+        id: "navidad-2026",
+        etiqueta: "Navidad",
+        texto: "Regala bienestar esta Navidad",
+        subtexto: "Gift cards y hasta 20% de descuento en tratamientos, hasta el 24 de diciembre.",
+        tipo: "promo",
+        imagen: "/navidad-2026/hero.webp",
+        href: "/navidad-2026",
+        cta: "Ver promociones",
+        activa: true,
+    },
     {
         id: "promo-limpieza-facial",
         etiqueta: "Descuento",

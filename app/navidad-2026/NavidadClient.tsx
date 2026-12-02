@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import Navbar from '@/app/components/Navbar';
 import Footer from '@/app/components/Footer';
+import ListaBuscable, { type OpcionLista } from './ListaBuscable';
 import { tratamientosData } from '@/data/tratamientos';
 
 /** Cierre de la campaña: desde este momento la página deja de vender tratamientos (las gift cards siguen). */
@@ -132,14 +133,15 @@ const ZONAS: [string, RegExp][] = [
 /** Con menos opciones que estas no hace falta agrupar. */
 const MINIMO_POR_ZONAS = 12;
 
-/** Los packs de depilación, por zona y en el orden de `ZONAS`. `null`: se muestran en una sola lista. */
-function porZonas(oferta: OfertaNavidad): [string, Opcion[]][] | null {
-    if (oferta.categoria !== 'Depilación Láser' || oferta.opciones.length < MINIMO_POR_ZONAS) return null;
-    const zonaDe = (o: Opcion) => {
-        const nombre = o.nombre.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-        return ZONAS.find(([, patron]) => patron.test(nombre))?.[0];
+/** Las opciones para la lista con buscador. Los packs de depilación van por zona, en el orden de `ZONAS`. */
+function opcionesDeLista(oferta: OfertaNavidad): OpcionLista[] {
+    const filas = oferta.opciones.map((o) => ({ id: o.id, nombre: o.nombre, detalle: formatPrice(o.precio) }));
+    if (oferta.categoria !== 'Depilación Láser' || filas.length < MINIMO_POR_ZONAS) return filas;
+    const zonaDe = (nombre: string) => {
+        const plegado = nombre.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+        return ZONAS.find(([, patron]) => patron.test(plegado))?.[0];
     };
-    return ZONAS.map(([zona]): [string, Opcion[]] => [zona, oferta.opciones.filter((o) => zonaDe(o) === zona)]).filter(([, opciones]) => opciones.length > 0);
+    return ZONAS.flatMap(([zona]) => filas.filter((o) => zonaDe(o.nombre) === zona).map((o) => ({ ...o, grupo: zona })));
 }
 
 /** Las ofertas con lo que ClíniOS vende hoy: sus opciones y precios, sin las apagadas y con las nuevas de la campaña. */
@@ -295,6 +297,8 @@ export default function NavidadClient() {
     const [packSeleccionado, setPackSeleccionado] = useState<Record<string, string>>({});
     // Lo que ClíniOS vende ahora; null mientras carga o si no responde.
     const [promos, setPromos] = useState<PromoClinios[] | null>(null);
+    // La oferta que tiene su lista abierta.
+    const [listaAbierta, setListaAbierta] = useState<string | null>(null);
     const [popupOpen, setPopupOpen] = useState(false);
 
     useEffect(() => {
@@ -355,22 +359,6 @@ export default function NavidadClient() {
     /** Lo que se compraría: la única opción, o la elegida si hay varias. */
     const opcionElegida = (oferta: OfertaNavidad) =>
         oferta.opciones.length === 1 ? oferta.opciones[0] : oferta.opciones.find((x) => x.id === packSeleccionado[oferta.id]);
-
-    const opcionDeLista = (p: Opcion) => (
-        <option key={p.id} value={p.id}>
-            {p.nombre} — {formatPrice(p.precio)}
-        </option>
-    );
-
-    /** Sin opción elegida, el botón abre la lista en vez de quedar apagado. */
-    const abrirLista = (id: string) => {
-        const lista = document.getElementById(`pack-${id}`);
-        if (!(lista instanceof HTMLSelectElement)) return;
-        lista.focus();
-        try {
-            lista.showPicker();
-        } catch {}
-    };
 
     const handleBuy = (oferta: OfertaNavidad) => {
         const elegida = opcionElegida(oferta);
@@ -472,11 +460,10 @@ export default function NavidadClient() {
                         {ofertasFiltradas.map((o) => {
                             const elegida = opcionElegida(o);
                             const descuento = textoDescuento(o.opciones);
-                            const zonas = porZonas(o);
                             const insignia = o.etiqueta ?? (descuento ? `${descuento} off` : 'Precio Navidad');
                             return (
-                                <article key={o.id} className="group grid grid-cols-[7.5rem_1fr] overflow-hidden rounded-2xl bg-white shadow-[0_1px_0_rgba(27,26,24,0.06)] ring-1 ring-ink/5 transition-shadow duration-300 hover:shadow-xl md:flex md:flex-col">
-                                    <div className="relative overflow-hidden md:aspect-[4/3]">
+                                <article key={o.id} className={`group grid grid-cols-[7.5rem_1fr] overflow-hidden rounded-2xl bg-white shadow-[0_1px_0_rgba(27,26,24,0.06)] ring-1 ring-ink/5 transition-shadow duration-300 hover:shadow-xl md:flex md:flex-col ${listaAbierta === o.id ? 'relative md:z-10 md:overflow-visible' : ''}`}>
+                                    <div className="relative overflow-hidden md:aspect-[4/3] md:rounded-t-2xl">
                                         {/* eslint-disable-next-line @next/next/no-img-element */}
                                         <img
                                             src={o.imagen}
@@ -502,24 +489,15 @@ export default function NavidadClient() {
                                     <div className="col-span-2 px-4 pb-2 pt-4 md:mt-auto md:px-7 md:pb-7 md:pt-5">
                                         {o.opciones.length > 1 ? (
                                             <>
-                                                <label htmlFor={`pack-${o.id}`} className="sr-only">
-                                                    {o.etiquetaPacks ?? 'Elige una opción'}
-                                                </label>
-                                                <select
+                                                <ListaBuscable
                                                     id={`pack-${o.id}`}
-                                                    value={elegida?.id ?? ''}
-                                                    onChange={(e) => setPackSeleccionado((prev) => ({ ...prev, [o.id]: e.target.value }))}
-                                                    className="w-full rounded-xl border border-ink/15 bg-cream px-4 py-3 text-base text-ink focus:border-gold focus:outline-none md:text-sm"
-                                                >
-                                                    <option value="" disabled>{o.etiquetaPacks ?? 'Elige una opción'}</option>
-                                                    {zonas === null
-                                                        ? o.opciones.map(opcionDeLista)
-                                                        : zonas.map(([zona, opciones]) => (
-                                                              <optgroup key={zona} label={zona}>
-                                                                  {opciones.map(opcionDeLista)}
-                                                              </optgroup>
-                                                          ))}
-                                                </select>
+                                                    etiqueta={o.etiquetaPacks ?? 'Elige una opción'}
+                                                    opciones={opcionesDeLista(o)}
+                                                    valor={elegida?.id ?? null}
+                                                    abierta={listaAbierta === o.id}
+                                                    alAbrir={(abierta) => setListaAbierta((previa) => (abierta ? o.id : previa === o.id ? null : previa))}
+                                                    alElegir={(id) => setPackSeleccionado((prev) => ({ ...prev, [o.id]: id }))}
+                                                />
                                                 <div className="mt-3 flex items-baseline gap-3 border-t border-ink/10 pt-3 md:mt-4 md:pt-4">
                                                     {elegida ? (
                                                         <Precio opcion={elegida} />
@@ -538,7 +516,7 @@ export default function NavidadClient() {
                                         )}
                                         <button
                                             type="button"
-                                            onClick={() => (elegida ? handleBuy(o) : abrirLista(o.id))}
+                                            onClick={() => (elegida ? handleBuy(o) : setListaAbierta(o.id))}
                                             disabled={!vigente}
                                             className="mt-4 w-full rounded-full bg-ink py-3.5 text-xs font-semibold uppercase tracking-[0.2em] text-white transition-colors duration-300 hover:bg-gold disabled:cursor-not-allowed disabled:bg-ink/15 disabled:text-ink/40"
                                         >

@@ -58,6 +58,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
         { url: url(`/melasma-los-angeles`), lastModified: now, changeFrequency: "monthly", priority: 0.9 },
         { url: url(`/psiquiatra-los-angeles`), lastModified: now, changeFrequency: "monthly", priority: 0.9 },
         { url: url(`/podologo-los-angeles`), lastModified: now, changeFrequency: "monthly", priority: 0.9 },
+        { url: url(`/navidad-2026`), lastModified: now, changeFrequency: "weekly", priority: 0.9 },
         { url: url(`/urologo-los-angeles-chile`), lastModified: now, changeFrequency: "monthly", priority: 0.9 },
         { url: url(`/nutricionista-los-angeles-chile`), lastModified: now, changeFrequency: "monthly", priority: 0.9 },
         { url: url(`/matrona-los-angeles-chile`), lastModified: now, changeFrequency: "monthly", priority: 0.9 },

@@ -27,7 +27,8 @@ export default function GiftCardPopup() {
         pathname?.startsWith('/admin') ||
         pathname?.startsWith('/giftcard') ||
         pathname?.startsWith('/checkout') ||
-        pathname?.startsWith('/cyber');
+        pathname?.startsWith('/cyber') ||
+        pathname?.startsWith('/navidad'); // la campaña de Navidad trae su propio popup
 
     const dismiss = useCallback(() => {
         setOpen(false);

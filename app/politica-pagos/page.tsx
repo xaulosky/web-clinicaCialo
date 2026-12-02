@@ -17,7 +17,7 @@ export default function PoliticaPagosPage() {
             Política de Pagos y Devoluciones
           </h1>
           <p className="text-sm text-gray-500 mb-8">
-            Última actualización: Noviembre 2026
+            Última actualización: Diciembre 2026
           </p>
 
           <div className="prose prose-gray max-w-none">
@@ -62,6 +62,17 @@ export default function PoliticaPagosPage() {
                 <li>Será redirigido a Webpay para completar el pago de forma segura.</li>
                 <li>Una vez aprobado el pago, recibirá un correo de confirmación con los detalles de su compra.</li>
               </ol>
+
+              <div className="bg-amber-50 border-l-4 border-amber-400 p-4 mt-6">
+                <h3 className="text-amber-800 font-medium mb-2">📍 Dónde y con quién se atiende</h3>
+                <p className="text-amber-700 text-sm">
+                  Las ventas de consultas, tratamientos, promociones y Gift Cards están sujetas a los
+                  profesionales que los realizan y al lugar donde atiende cada uno. La atención es en
+                  Clínica Cialo, Bulnes 220, Of. 509, Los Ángeles. En Concepción atiende solo el
+                  Dr. Nicolás Laucirica, los miércoles, y ahí no se realizan todos los tratamientos:
+                  consúltenos antes de comprar si quiere atenderse en esa ciudad.
+                </p>
+              </div>
             </section>
 
             {/* Confirmación de Compra */}

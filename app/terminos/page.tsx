@@ -67,6 +67,12 @@ export default function TerminosPage() {
                 e incluyen IVA cuando corresponda. La Clínica se reserva el derecho de modificar
                 los precios sin previo aviso.
               </p>
+              <p className="text-gray-600 leading-relaxed mt-4">
+                Las ventas de consultas, tratamientos, promociones y Gift Cards están sujetas a los
+                profesionales que los realizan y al lugar donde atiende cada uno. La atención es en
+                Los Ángeles; en Concepción atiende solo el Dr. Nicolás Laucirica, los miércoles, y ahí
+                no se realizan todos los tratamientos.
+              </p>
             </section>
 
             <section className="mb-8">

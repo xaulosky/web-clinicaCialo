@@ -61,6 +61,11 @@ const faqs = [
             "Se agenda la hora en línea o por WhatsApp (+56 9 8202 8473) y se muestra el código en recepción. Una Gift Card de monto se puede usar en una o varias visitas hasta agotar su saldo.",
     },
     {
+        pregunta: "¿Dónde y con quién se puede usar?",
+        respuesta:
+            "Según el profesional y el lugar donde atiende cada uno. La clínica está en Los Ángeles (Bulnes 220, Of. 509). En Concepción atiende solo el Dr. Nicolás Laucirica, los miércoles, y ahí no se realizan todos los tratamientos: consúltanos antes de comprar.",
+    },
+    {
         pregunta: "¿Puedo regalar un tratamiento en vez de un monto?",
         respuesta:
             "Sí. Elige «Un tratamiento» y busca el que quieras regalar; la tarjeta muestra el nombre del tratamiento en lugar del monto.",
@@ -182,6 +187,10 @@ export default function GiftCardPage() {
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
                             </svg>
                         </a>
+                        <p className="text-sm text-[#6f6a5c] max-w-2xl mx-auto mt-5 leading-relaxed">
+                            Se usa según el profesional y el lugar donde atiende. La clínica está en Los Ángeles; en Concepción
+                            atiende solo el Dr. Nicolás Laucirica, los miércoles, y no realiza todos los tratamientos.
+                        </p>
                         <p className="text-xs text-gray-500 mt-4">
                             ¿Prefieres comprarla por WhatsApp?{" "}
                             <a

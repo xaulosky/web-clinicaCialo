@@ -11,6 +11,10 @@ const NAVIDAD_DEADLINE = new Date('2026-12-24T23:59:59-03:00');
 const TIENDA_GIFTCARDS = 'https://reservas.clinios.cl/cialo/giftcards';
 /** Las promos se compran y se pagan en ClíniOS: el id de la oferta es el código de la promoción allá. */
 const TIENDA_PROMOS = 'https://reservas.clinios.cl/cialo/promociones';
+/** Lo que ClíniOS tiene a la venta ahora (public/promos-clinios.php): manda sobre los valores de este archivo. */
+const PROMOS_CLINIOS = '/promos-clinios.php';
+/** Las promociones de ClíniOS que son de esta campaña. */
+const PREFIJO_CAMPANA = 'navidad-';
 const WHATSAPP = '56982028473';
 const POPUP_KEY = 'cialo_navidad_popup_2026';
 const IMG = '/navidad-2026';
@@ -19,10 +23,7 @@ type OfertaNavidad = {
     id: string;
     nombre: string;
     descripcion: string;
-    precioOriginal: number;
-    precioOferta: number;
-    /** % de descuento (0 = combo o precio especial sin precio normal de referencia). */
-    descuento: number;
+    /** Reemplaza al porcentaje en la insignia. */
     etiqueta?: string;
     imagen: string;
     /** La foto es un equipo recortado sobre blanco: se muestra entera. */
@@ -30,11 +31,16 @@ type OfertaNavidad = {
     categoria: string;
     duracion?: string;
     incluye: string[];
-    /** Cómo se llama lo que se elige en `packs`. */
+    /** Cómo se llama lo que se elige cuando hay varias opciones. */
     etiquetaPacks?: string;
-    /** Oferta por porcentaje sobre opciones: el cliente elige una y la paga con descuento. */
-    packs?: { nombre: string; precio: number }[];
+    /** Lo que se puede comprar. Se usa mientras carga ClíniOS o si no responde. */
+    opciones: Opcion[];
 };
+
+type Opcion = { id: string; nombre: string; precioNormal: number; precio: number };
+
+/** Una promoción como la entrega ClíniOS. */
+type PromoClinios = { codigo: string; nombre: string; descripcion: string; hasta: string | null; opciones: Opcion[] };
 
 /** Packs de depilación vigentes, tomados de la ficha del tratamiento (mismo filtro que el Cyber). */
 const PACKS_DEPILACION = (tratamientosData.find((t) => t.id === 'depilacion-laser')?.planes ?? [])
@@ -96,6 +102,51 @@ function idOpcion(nombre: string): string {
         .replace(/-$/, '');
 }
 
+/** Opciones con el mismo porcentaje de descuento sobre su precio normal. */
+function conPorcentaje(packs: { nombre: string; precio: number }[], pct: number): Opcion[] {
+    return packs.map((p) => ({ id: idOpcion(p.nombre), nombre: p.nombre, precioNormal: p.precio, precio: conDescuento(p.precio, pct) }));
+}
+
+/** Una sola opción, a precio de promoción. */
+function precioUnico(precio: number, precioNormal = precio): Opcion[] {
+    return [{ id: '', nombre: '', precioNormal, precio }];
+}
+
+/** "15% off" si todas bajan lo mismo, "Hasta 20% off" si no, y nada si no hay descuento. */
+function textoDescuento(opciones: Opcion[]): string {
+    const pcts = opciones.map((o) => (o.precioNormal > o.precio ? Math.round((1 - o.precio / o.precioNormal) * 100) : 0));
+    const max = Math.max(0, ...pcts);
+    if (max === 0) return '';
+    return pcts.every((p) => p === max) ? `${max}%` : `Hasta ${max}%`;
+}
+
+/** Las ofertas con lo que ClíniOS vende hoy: sus opciones y precios, sin las apagadas y con las nuevas de la campaña. */
+function conClinios(promos: PromoClinios[]): OfertaNavidad[] {
+    const deCampana = promos.filter((p) => p.codigo.startsWith(PREFIJO_CAMPANA));
+    const conocidas = ofertas.flatMap((o) => {
+        const viva = deCampana.find((p) => p.codigo === o.id);
+        return viva ? [{ ...o, opciones: viva.opciones }] : [];
+    });
+    const nuevas = deCampana
+        .filter((p) => !ofertas.some((o) => o.id === p.codigo))
+        .map((p) => ({
+            id: p.codigo,
+            nombre: p.nombre.replace(/^navidad:\s*/i, ''),
+            descripcion: p.descripcion,
+            imagen: `${IMG}/bienestar.webp`,
+            categoria: 'Más promociones',
+            incluye: [],
+            opciones: p.opciones,
+        }));
+    return [...conocidas, ...nuevas];
+}
+
+/** "24 de diciembre", del último día en que se vende alguna. `null` si ninguna tiene fecha. */
+function cierreDe(promos: PromoClinios[]): string | null {
+    const ultima = promos.filter((p) => p.codigo.startsWith(PREFIJO_CAMPANA)).map((p) => p.hasta ?? '').sort().at(-1);
+    return ultima ? new Date(`${ultima}T12:00:00`).toLocaleDateString('es-CL', { day: 'numeric', month: 'long' }) : null;
+}
+
 function formatPrice(price: number): string {
     return new Intl.NumberFormat('es-CL', { style: 'currency', currency: 'CLP', minimumFractionDigits: 0 }).format(price);
 }
@@ -105,52 +156,41 @@ const ofertas: OfertaNavidad[] = [
     {
         id: 'navidad-26-depilacion',
         nombre: 'Depilación Láser',
-        descripcion: 'Cualquier pack de depilación láser Soprano Titanium con 15% de descuento.',
-        precioOriginal: 0,
-        precioOferta: 0,
-        descuento: 15,
+        descripcion: 'Packs de depilación láser Soprano Titanium para la zona que elijas.',
         imagen: `${IMG}/depilacion.webp`,
         categoria: 'Depilación Láser',
         incluye: ['Todos los packs por zona', 'Láser Soprano Titanium'],
         etiquetaPacks: 'Elige tu pack',
-        packs: PACKS_DEPILACION,
+        opciones: conPorcentaje(PACKS_DEPILACION, 15),
     },
     {
         id: 'navidad-26-clatuu',
         nombre: 'Clatuu Alpha',
         descripcion: 'Criolipólisis 360° para reducir grasa localizada sin cirugía.',
-        precioOriginal: 0,
-        precioOferta: 0,
-        descuento: 20,
         imagen: '/tecnologias/clatuu/clatuu-alpha-cialo.webp',
         imagenCompleta: true,
         categoria: 'Corporal',
         duracion: '60 a 90 min',
         incluye: ['Enfriamiento envolvente 360°', 'Sin cirugía ni agujas'],
         etiquetaPacks: 'Elige los aplicadores',
-        packs: OPCIONES_CLATUU,
+        opciones: conPorcentaje(OPCIONES_CLATUU, 20),
     },
     {
         id: 'navidad-26-toxina',
         nombre: 'Toxina Botulínica',
         descripcion: 'Suaviza las líneas de expresión o relaja los maseteros, con resultados naturales.',
-        precioOriginal: 0,
-        precioOferta: 0,
-        descuento: 10,
         imagen: `${IMG}/inyectables.webp`,
         categoria: 'Facial',
         duracion: '20 a 30 min',
         incluye: ['Aplicada por médicos', 'Requiere evaluación'],
         etiquetaPacks: 'Elige la zona',
-        packs: OPCIONES_TOXINA,
+        opciones: conPorcentaje(OPCIONES_TOXINA, 10),
     },
     {
         id: 'navidad-26-juvelook',
         nombre: 'Juvelook',
         descripcion: 'Bioestimulador que mejora la firmeza y la calidad de la piel.',
-        precioOriginal: 400000,
-        precioOferta: 360000,
-        descuento: 10,
+        opciones: precioUnico(360000, 400000),
         imagen: '/tratamientos/juvelook/1.webp',
         categoria: 'Facial',
         duracion: '30 min',
@@ -160,9 +200,7 @@ const ofertas: OfertaNavidad[] = [
         id: 'navidad-26-resurfx',
         nombre: 'ResurFX · 1 Sesión',
         descripcion: 'Láser fraccional no ablativo para renovar la textura de la piel.',
-        precioOriginal: 0,
-        precioOferta: 150000,
-        descuento: 0,
+        opciones: precioUnico(150000),
         etiqueta: 'Precio Navidad',
         imagen: `${IMG}/piel.webp`,
         categoria: 'Facial',
@@ -172,9 +210,7 @@ const ofertas: OfertaNavidad[] = [
         id: 'navidad-26-coolpeel-exosomas',
         nombre: 'CoolPeel + Exosomas',
         descripcion: 'Láser CO₂ fraccionado TetraPro potenciado con exosomas.',
-        precioOriginal: 0,
-        precioOferta: 175000,
-        descuento: 0,
+        opciones: precioUnico(175000),
         etiqueta: 'Precio Navidad',
         imagen: `${IMG}/piel.webp`,
         categoria: 'Facial',
@@ -185,9 +221,7 @@ const ofertas: OfertaNavidad[] = [
         id: 'navidad-26-hydrafacial',
         nombre: 'Limpieza HydraFacial',
         descripcion: 'Limpieza, exfoliación, extracción e hidratación en una sola sesión.',
-        precioOriginal: tratamientosData.find((t) => t.id === 'hydrafacial')?.valorDesde ?? 0,
-        precioOferta: 70000,
-        descuento: 0,
+        opciones: precioUnico(70000, tratamientosData.find((t) => t.id === 'hydrafacial')?.valorDesde ?? undefined),
         etiqueta: 'Precio Navidad',
         imagen: `${IMG}/bienestar.webp`,
         categoria: 'Facial',
@@ -197,9 +231,7 @@ const ofertas: OfertaNavidad[] = [
         id: 'navidad-26-inbody',
         nombre: 'InBody 970',
         descripcion: 'Examen de composición corporal: masa muscular, grasa, agua y grasa visceral.',
-        precioOriginal: tratamientosData.find((t) => t.id === 'examen-inbody')?.valorDesde ?? 0,
-        precioOferta: 10000,
-        descuento: 0,
+        opciones: precioUnico(10000, tratamientosData.find((t) => t.id === 'examen-inbody')?.valorDesde ?? undefined),
         etiqueta: 'Precio Navidad',
         imagen: '/blog/inbody-970-medicion.png',
         categoria: 'Corporal',
@@ -225,12 +257,32 @@ function Check() {
     );
 }
 
+function Precio({ opcion }: { opcion: Opcion }) {
+    return (
+        <>
+            <span className="font-[family-name:var(--font-italiana)] text-3xl text-ink">{formatPrice(opcion.precio)}</span>
+            {opcion.precioNormal > opcion.precio && <span className="text-sm text-olive/70 line-through">{formatPrice(opcion.precioNormal)}</span>}
+        </>
+    );
+}
+
 export default function NavidadClient() {
     // true solo en el navegador: la vigencia depende de la hora del visitante, no de la del build.
     const mounted = useSyncExternalStore(() => () => {}, () => true, () => false);
     const [filtro, setFiltro] = useState('Todas');
-    const [packSeleccionado, setPackSeleccionado] = useState<Record<string, number>>({});
+    const [packSeleccionado, setPackSeleccionado] = useState<Record<string, string>>({});
+    // Lo que ClíniOS vende ahora; null mientras carga o si no responde.
+    const [promos, setPromos] = useState<PromoClinios[] | null>(null);
     const [popupOpen, setPopupOpen] = useState(false);
+
+    useEffect(() => {
+        const control = new AbortController();
+        fetch(PROMOS_CLINIOS, { signal: control.signal, cache: 'no-store' })
+            .then((r) => (r.ok ? r.json() : null))
+            .then((d) => Array.isArray(d?.promociones) && setPromos(d.promociones))
+            .catch(() => {});
+        return () => control.abort();
+    }, []);
 
     // Popup navideño: una vez por sesión, a los pocos segundos.
     useEffect(() => {
@@ -259,16 +311,24 @@ export default function NavidadClient() {
         };
     }, [popupOpen, cerrarPopup]);
 
-    const categorias = ['Todas', ...Array.from(new Set(ofertas.map((o) => o.categoria)))];
-    const ofertasFiltradas = filtro === 'Todas' ? ofertas : ofertas.filter((o) => o.categoria === filtro);
+    const vivas = promos === null ? null : conClinios(promos);
+    const vigente = vivas === null ? !mounted || new Date() < NAVIDAD_DEADLINE : vivas.length > 0;
+    // Terminada la campaña se siguen viendo, como finalizadas.
+    const visibles = vivas === null || vivas.length === 0 ? ofertas : vivas;
+    const cierre = promos === null || !vigente ? '24 de diciembre' : cierreDe(promos);
+
+    const categorias = ['Todas', ...Array.from(new Set(visibles.map((o) => o.categoria)))];
+    const ofertasFiltradas = filtro === 'Todas' || !categorias.includes(filtro) ? visibles : visibles.filter((o) => o.categoria === filtro);
+
+    /** Lo que se compraría: la única opción, o la elegida si hay varias. */
+    const opcionElegida = (oferta: OfertaNavidad) =>
+        oferta.opciones.length === 1 ? oferta.opciones[0] : oferta.opciones.find((x) => x.id === packSeleccionado[oferta.id]);
 
     const handleBuy = (oferta: OfertaNavidad) => {
-        const pack = oferta.packs ? oferta.packs[packSeleccionado[oferta.id] ?? -1] : undefined;
-        if (oferta.packs && !pack) return;
-        window.location.assign(`${TIENDA_PROMOS}/${oferta.id}${pack ? `?opcion=${idOpcion(pack.nombre)}` : ''}`);
+        const elegida = opcionElegida(oferta);
+        if (!elegida) return;
+        window.location.assign(`${TIENDA_PROMOS}/${oferta.id}${oferta.opciones.length > 1 ? `?opcion=${elegida.id}` : ''}`);
     };
-
-    const vigente = !mounted || new Date() < NAVIDAD_DEADLINE;
 
     return (
         <div className="flex min-h-screen flex-col bg-cream">
@@ -380,7 +440,7 @@ export default function NavidadClient() {
                             Para regalar o regalarte
                         </h2>
                         <p className="mt-5 font-light leading-relaxed text-olive">
-                            Paga online, congela el precio y agenda después. Válidas hasta el 24 de diciembre.
+                            Paga online, congela el precio y agenda después.{cierre ? ` Válidas hasta el ${cierre}.` : ''}
                         </p>
                     </div>
 
@@ -406,8 +466,9 @@ export default function NavidadClient() {
 
                     <div className="mt-12 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
                         {ofertasFiltradas.map((o) => {
-                            const pack = o.packs ? o.packs[packSeleccionado[o.id] ?? -1] : undefined;
-                            const insignia = o.descuento > 0 ? `${o.descuento}% off` : o.etiqueta;
+                            const elegida = opcionElegida(o);
+                            const descuento = textoDescuento(o.opciones);
+                            const insignia = o.etiqueta ?? (descuento ? `${descuento} off` : 'Precio Navidad');
                             return (
                                 <article key={o.id} className="group flex flex-col overflow-hidden rounded-2xl bg-white shadow-[0_1px_0_rgba(27,26,24,0.06)] ring-1 ring-ink/5 transition-shadow duration-300 hover:shadow-xl">
                                     <div className="relative aspect-[4/3] overflow-hidden">
@@ -440,45 +501,43 @@ export default function NavidadClient() {
                                         </ul>
 
                                         <div className="mt-auto pt-7">
-                                            {o.packs ? (
+                                            {o.opciones.length > 1 ? (
                                                 <>
                                                     <label htmlFor={`pack-${o.id}`} className="mb-2 block text-[10px] font-semibold uppercase tracking-[0.2em] text-olive">
-                                                        {o.etiquetaPacks}
+                                                        {o.etiquetaPacks ?? 'Elige una opción'}
                                                     </label>
                                                     <select
                                                         id={`pack-${o.id}`}
-                                                        value={packSeleccionado[o.id] ?? ''}
-                                                        onChange={(e) => setPackSeleccionado((prev) => ({ ...prev, [o.id]: Number(e.target.value) }))}
+                                                        value={elegida?.id ?? ''}
+                                                        onChange={(e) => setPackSeleccionado((prev) => ({ ...prev, [o.id]: e.target.value }))}
                                                         className="w-full rounded-xl border border-ink/15 bg-cream px-4 py-3 text-sm text-ink focus:border-gold focus:outline-none"
                                                     >
                                                         <option value="" disabled>Selecciona…</option>
-                                                        {o.packs.map((p, idx) => (
-                                                            <option key={p.nombre} value={idx}>
-                                                                {p.nombre} — {formatPrice(conDescuento(p.precio, o.descuento))}
+                                                        {o.opciones.map((p) => (
+                                                            <option key={p.id} value={p.id}>
+                                                                {p.nombre} — {formatPrice(p.precio)}
                                                             </option>
                                                         ))}
                                                     </select>
                                                     <div className="mt-4 flex items-baseline gap-3 border-t border-ink/10 pt-4">
-                                                        {pack ? (
-                                                            <>
-                                                                <span className="font-[family-name:var(--font-italiana)] text-3xl text-ink">{formatPrice(conDescuento(pack.precio, o.descuento))}</span>
-                                                                <span className="text-sm text-olive/70 line-through">{formatPrice(pack.precio)}</span>
-                                                            </>
+                                                        {elegida ? (
+                                                            <Precio opcion={elegida} />
                                                         ) : (
-                                                            <span className="text-sm text-olive">{o.descuento}% de descuento sobre la opción que elijas</span>
+                                                            <span className="text-sm text-olive">
+                                                                {descuento ? `${descuento} de descuento sobre la opción que elijas` : 'Elige una opción para ver su precio'}
+                                                            </span>
                                                         )}
                                                     </div>
                                                 </>
                                             ) : (
                                                 <div className="flex items-baseline gap-3 border-t border-ink/10 pt-4">
-                                                    <span className="font-[family-name:var(--font-italiana)] text-3xl text-ink">{formatPrice(o.precioOferta)}</span>
-                                                    {o.precioOriginal > 0 && <span className="text-sm text-olive/70 line-through">{formatPrice(o.precioOriginal)}</span>}
+                                                    {elegida && <Precio opcion={elegida} />}
                                                 </div>
                                             )}
                                             <button
                                                 type="button"
                                                 onClick={() => handleBuy(o)}
-                                                disabled={!vigente || (Boolean(o.packs) && !pack)}
+                                                disabled={!vigente || !elegida}
                                                 className="mt-5 w-full rounded-full bg-ink py-3.5 text-xs font-semibold uppercase tracking-[0.2em] text-white transition-colors duration-300 hover:bg-gold disabled:cursor-not-allowed disabled:bg-ink/15 disabled:text-ink/40"
                                             >
                                                 {vigente ? 'Comprar' : 'Finalizada'}
@@ -505,7 +564,7 @@ export default function NavidadClient() {
                 <div className="mx-auto max-w-4xl px-5 lg:px-8">
                     <p className="text-center text-[11px] font-semibold uppercase tracking-[0.4em] text-gold-dark">Condiciones</p>
                     <ul className="mt-8 grid gap-x-10 gap-y-3 text-sm font-light leading-relaxed text-olive md:grid-cols-2">
-                        <li>Promociones válidas para compras online hasta el 24 de diciembre de 2026 o hasta agotar cupos.</li>
+                        <li>Promociones válidas para compras online{cierre ? ` hasta el ${cierre} o` : ''} hasta agotar cupos.</li>
                         <li>Tienes un máximo de 2 meses desde la compra para agendar tu tratamiento.</li>
                         <li>Algunos tratamientos requieren una evaluación previa con el profesional.</li>
                         <li>Agendamiento según la disponibilidad de los profesionales.</li>
@@ -569,7 +628,7 @@ export default function NavidadClient() {
                         </div>
                         <div className="px-8 pb-8 pt-6 text-center">
                             <p className="text-sm font-light leading-relaxed text-olive">
-                                Gift cards listas para regalar al instante y promociones de Navidad en tratamientos, hasta el 24 de diciembre.
+                                Gift cards listas para regalar al instante y promociones de Navidad en tratamientos{cierre ? `, hasta el ${cierre}` : ''}.
                             </p>
                             <a
                                 href={TIENDA_GIFTCARDS}

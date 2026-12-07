@@ -271,8 +271,9 @@ Toda atención comienza con una evaluación maxilofacial integral: el análisis 
             "Cirugía Ortognática",
             "Cirugía Estética Facial",
             "Bichectomía",
-            "Implantes Dentales",
-            "Blefaroplastía",
+            // Pedido de la Dra. (2026-12-07): en vez de implantes dentales y blefaroplastía.
+            "Patología de Articulación Temporomandibular (ATM)",
+            "Asimetría Facial",
             "Traumatología Maxilofacial",
             "Cirugía de ATM",
             "Patología Oral y Maxilofacial",
@@ -293,7 +294,7 @@ Toda atención comienza con una evaluación maxilofacial integral: el análisis 
             },
             {
                 titulo: "Cirugía Estética Facial",
-                descripcion: "Contorno facial con implantes de mentón, de cuerpo y ángulos mandibulares, malares y paranasales; bichectomía; blefaroplastía superior e inferior; otoplastía y liplift.",
+                descripcion: "Contorno facial con implantes de mentón, de cuerpo y ángulos mandibulares, malares y paranasales; bichectomía; otoplastía y liplift.",
             },
             {
                 titulo: "Contorno Cervicofacial",

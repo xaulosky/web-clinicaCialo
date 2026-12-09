@@ -557,6 +557,11 @@ export default function NavidadClient() {
                         <li>Tienes un máximo de 2 meses desde la compra para agendar tu tratamiento.</li>
                         <li>Algunos tratamientos requieren una evaluación previa con el profesional.</li>
                         <li>Agendamiento según la disponibilidad de los profesionales.</li>
+                        <li>
+                            Se atienden en Clínica Cialo, Bulnes 220, Of. 509, Los Ángeles. En Concepción solo atiende el
+                            Dr. Nicolás Laucirica, los miércoles, y ahí no se realizan todos los tratamientos: consúltanos
+                            antes de comprar.
+                        </li>
                         <li>No acumulable con otros descuentos, cupones ni convenios.</li>
                         <li>
                             Aplica nuestra{' '}

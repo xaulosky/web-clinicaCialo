@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
@@ -9,6 +9,7 @@ import { useAuthStore } from "@/lib/auth-store";
 import { profesionalesData } from "@/data/profesionales";
 import { getCategorias } from "@/data/tratamientos";
 import { consultasData } from "@/data/consultas";
+import { promosNavidadVigentes } from "@/lib/temporada";
 
 interface NavbarProps {
     transparent?: boolean;
@@ -29,6 +30,9 @@ export default function Navbar({ transparent = false }: NavbarProps) {
     };
 
     const isTransparent = transparent && !isScrolled;
+    // Acceso a la campaña de Navidad mientras sus promos estén vigentes (fecha del visitante;
+    // en el HTML estático no aparece y se agrega al cargar, para no romper la hidratación).
+    const navidad = useSyncExternalStore(() => () => {}, () => promosNavidadVigentes(), () => false);
 
     useEffect(() => {
         const handleScroll = () => setIsScrolled(window.scrollY > 20);
@@ -223,6 +227,15 @@ export default function Navbar({ transparent = false }: NavbarProps) {
                         {/* Desktop Navigation */}
                         <div className="hidden lg:flex items-center gap-6" ref={dropdownRef}>
                             <TopLink href="/" label="Inicio" />
+                            {navidad && (
+                                <Link
+                                    href="/navidad-2026"
+                                    className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm font-medium transition-colors ${isTransparent ? "border-goldlt/50 text-goldlt hover:bg-goldlt/10" : "border-gold/40 text-gold-dark hover:bg-gold/10"}`}
+                                >
+                                    <svg className="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.48 3.5a.56.56 0 011.04 0l2.12 5.11a.56.56 0 00.48.35l5.52.44c.5.04.7.66.32.98l-4.2 3.6a.56.56 0 00-.18.56l1.28 5.39a.56.56 0 01-.84.61l-4.73-2.89a.56.56 0 00-.59 0l-4.73 2.89a.56.56 0 01-.84-.61l1.29-5.39a.56.56 0 00-.18-.56l-4.2-3.6a.56.56 0 01.31-.98l5.52-.44a.56.56 0 00.48-.35l2.12-5.11z" /></svg>
+                                    Navidad
+                                </Link>
+                            )}
 
                             <Dropdown id="tratamientos" label="Tratamientos" active={isActive("/tratamientos")} width="w-72">
                                 <MenuLink href="/tratamientos" iconPath="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" title="Ver todos" subtitle="Explora los 50+ tratamientos" />
@@ -379,6 +392,15 @@ export default function Navbar({ transparent = false }: NavbarProps) {
                             </span>
                             <span className="text-lg font-medium">Inicio</span>
                         </Link>
+
+                        {navidad && (
+                            <Link href="/navidad-2026" className="flex items-center gap-4 py-3.5 text-goldlt hover:text-white transition-colors group">
+                                <span className="w-10 h-10 rounded-full bg-gold/15 group-hover:bg-gold/30 flex items-center justify-center transition-colors">
+                                    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.48 3.5a.56.56 0 011.04 0l2.12 5.11a.56.56 0 00.48.35l5.52.44c.5.04.7.66.32.98l-4.2 3.6a.56.56 0 00-.18.56l1.28 5.39a.56.56 0 01-.84.61l-4.73-2.89a.56.56 0 00-.59 0l-4.73 2.89a.56.56 0 01-.84-.61l1.29-5.39a.56.56 0 00-.18-.56l-4.2-3.6a.56.56 0 01.31-.98l5.52-.44a.56.56 0 00.48-.35l2.12-5.11z" /></svg>
+                                </span>
+                                <span className="text-lg font-medium">Promos de Navidad</span>
+                            </Link>
+                        )}
 
                         {/* Tratamientos */}
                         <div>

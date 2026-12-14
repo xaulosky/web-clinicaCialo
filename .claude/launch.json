@@ -12,6 +12,18 @@
       "autoPort": true
     },
     {
+      "name": "out-estatico",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "3100",
+        "-d",
+        "out"
+      ],
+      "port": 3100
+    },
+    {
       "name": "mock-admin-api",
       "runtimeExecutable": "node",
       "runtimeArgs": [

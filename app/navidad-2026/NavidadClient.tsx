@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import Navbar from '@/app/components/Navbar';
 import Footer from '@/app/components/Footer';
+import Nieve from '@/app/components/Nieve';
 import ListaBuscable, { type OpcionLista } from './ListaBuscable';
 import { tratamientosData } from '@/data/tratamientos';
 
@@ -391,6 +392,7 @@ export default function NavidadClient() {
                 />
                 <div className="absolute inset-0 bg-gradient-to-r from-ink via-ink/85 to-ink/10" aria-hidden="true" />
                 <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-ink/70 to-transparent" aria-hidden="true" />
+                <Nieve />
 
                 <div className="relative z-10 mx-auto w-full max-w-7xl px-5 pb-12 pt-28 md:pb-20 md:pt-36 lg:px-8">
                     <div className="max-w-xl">

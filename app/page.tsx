@@ -8,6 +8,7 @@ import HeroVideoBackground from "./components/HeroVideoBackground";
 import ProfesionalCard from "./components/ProfesionalCard";
 import QuickSearch from "./components/QuickSearch";
 import HeroPromos from "./components/HeroPromos";
+import Nieve from "./components/Nieve";
 import TreatmentCard from "./components/TreatmentCard";
 import HomeFAQ from "./components/HomeFAQ";
 import { Metadata } from "next";
@@ -177,6 +178,7 @@ export default function Home() {
           fallbackAlt="Recepción de Clínica Cialo - Medicina Estética en Los Ángeles"
         />
         <div className="absolute inset-0 bg-gradient-to-b from-ink/65 via-ink/45 to-ink/85" />
+        <Nieve />
 
         <div className="relative z-10 mx-auto grid w-full max-w-7xl items-center gap-10 px-5 py-20 lg:grid-cols-2 lg:gap-14 lg:px-8">
           {/* Columna izquierda: marca */}

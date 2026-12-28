@@ -28,7 +28,7 @@ export interface Promocion {
 }
 
 export const promocionesData: Promocion[] = [
-    // Campaña hasta el 24-12-2026: después, poner activa: false.
+    // Campaña terminada el 24-12-2026. Oculta.
     {
         id: "navidad-2026",
         etiqueta: "Navidad",
@@ -38,7 +38,7 @@ export const promocionesData: Promocion[] = [
         imagen: "/navidad-2026/hero.webp",
         href: "/navidad-2026",
         cta: "Ver promociones",
-        activa: true,
+        activa: false,
     },
     {
         id: "promo-limpieza-facial",

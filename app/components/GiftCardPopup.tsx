@@ -48,7 +48,9 @@ export default function GiftCardPopup() {
             }
         } catch {}
         const t = setTimeout(() => {
-            if (!cancelled) setOpen(true);
+            // No taparle la agenda a quien está eligiendo su hora.
+            if (cancelled || document.querySelector('[data-agenda-incrustada]')) return;
+            setOpen(true);
         }, SHOW_DELAY_MS);
         return () => {
             cancelled = true;

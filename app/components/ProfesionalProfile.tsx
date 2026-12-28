@@ -1,6 +1,7 @@
 import { Profesional, getIniciales } from "@/data/profesionales";
 import Image from "next/image";
 import ReservaClinios from "./ReservaClinios";
+import AgendaIncrustada from "./AgendaIncrustada";
 import { urlReservaProfesional } from "@/lib/reservaClinios";
 import { tratamientosData } from "@/data/tratamientos";
 import TreatmentCard from "./TreatmentCard";
@@ -119,10 +120,17 @@ export default function ProfesionalProfile({
                                     Reserva directamente con {profesional.titulo} {profesional.nombre}: elige el día y la hora disponibles en su agenda real.
                                 </p>
                             </div>
-                            <ReservaClinios
-                                agendaUrl={urlReservaProfesional(profesional.id)}
-                                title={`Agenda de ${profesional.titulo} ${profesional.nombre}`}
-                            />
+                            {profesional.agendaIncrustada ? (
+                                <AgendaIncrustada
+                                    agendaUrl={urlReservaProfesional(profesional.id)}
+                                    title={`Agenda de ${profesional.titulo} ${profesional.nombre}`}
+                                />
+                            ) : (
+                                <ReservaClinios
+                                    agendaUrl={urlReservaProfesional(profesional.id)}
+                                    title={`Agenda de ${profesional.titulo} ${profesional.nombre}`}
+                                />
+                            )}
                         </section>
                     )}
 

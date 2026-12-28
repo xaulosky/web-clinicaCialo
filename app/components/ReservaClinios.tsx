@@ -1,8 +1,7 @@
 'use client';
 
-// Lleva a la reserva online de ClíniOS. No va incrustada: su botón de avance
-// queda fijo al pie de la pantalla, y dentro de un iframe se perdería en el
-// celular; además la pasarela de pago no se abre dentro de un marco.
+// Lleva a la reserva online de ClíniOS. Para mostrarla dentro de la página,
+// ver AgendaIncrustada (usa el modo ?incrustado=1 de ClíniOS).
 
 import { trackLead } from '@/lib/fbpixel';
 

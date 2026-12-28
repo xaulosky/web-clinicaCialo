@@ -31,6 +31,8 @@ export interface Profesional {
      */
     serviciosOnline?: string[];
     agendaNotice: string;
+    /** Muestra la agenda de ClíniOS dentro del perfil, en vez del botón. */
+    agendaIncrustada?: boolean;
     perfil: string;
     ubicacion?: {
         titulo: string;
@@ -1158,6 +1160,7 @@ Su práctica clínica se sustenta en una evaluación integral e individualizada 
         categoria: "Cirugía General",
         imagen: "/profesionales/clinica-cialo_Maricel_Munoz.webp",
         agendaUrl: "https://reservas.clinios.cl/cialo/reservar/maricel-munoz",
+        agendaIncrustada: true,
         agendaNotice: "Consulta de Cirugía",
         // Solo credenciales verificadas (título, especialidad, registro y genética clínica).
         // PENDIENTE de diplomas: oncoplástica mamaria, senología y medicina estética.

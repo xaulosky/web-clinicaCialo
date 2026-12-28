@@ -24,6 +24,7 @@ const CON_ENLACE = new Set([
     'maria-laura-villarroel',
     'valentina-verdejo',
     'maria-jesus-contreras',
+    'maricel-munoz',
 ]);
 
 export function urlReservaProfesional(profesionalId?: string | null): string {

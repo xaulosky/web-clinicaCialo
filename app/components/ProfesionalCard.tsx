@@ -11,6 +11,8 @@ interface ProfesionalCardProps {
 
 export default function ProfesionalCard({ profesional, index }: ProfesionalCardProps) {
     const nombreCompleto = `${profesional.titulo} ${profesional.nombre} ${profesional.apellido}`.trim();
+    // Sin agenda en ClíniOS no hay reserva online: se coordina por WhatsApp.
+    const reservaOnline = profesional.agendaUrl.includes("clinios.cl");
     const waText = `Hola, me interesa agendar una hora con ${nombreCompleto} en Clínica CIALO, Los Ángeles.`;
 
     return (
@@ -102,14 +104,14 @@ export default function ProfesionalCard({ profesional, index }: ProfesionalCardP
                     {/* CTA agendar online: aparece al hacer hover */}
                     <div className="max-h-0 overflow-hidden opacity-0 transition-all duration-500 group-hover:max-h-16 group-hover:opacity-100 mb-2.5">
                         <Link
-                            href={`/agendar?profesional=${profesional.id}`}
+                            href={reservaOnline ? `/agendar?profesional=${profesional.id}` : `https://wa.me/56982028473?text=${encodeURIComponent(waText)}`}
                             className="pointer-events-auto inline-flex items-center justify-center gap-2 w-full bg-gold text-white px-4 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider hover:bg-white hover:text-ink transition-colors duration-300"
-                            aria-label={`Agendar online con ${nombreCompleto}`}
+                            aria-label={`${reservaOnline ? "Agendar online" : "Agendar"} con ${nombreCompleto}`}
                         >
                             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                             </svg>
-                            Agendar online
+                            {reservaOnline ? "Agendar online" : "Agendar por WhatsApp"}
                         </Link>
                     </div>
 

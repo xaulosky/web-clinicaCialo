@@ -280,7 +280,9 @@ export default function ProfesionalProfile({
                             Agenda tu hora
                         </h3>
                         <p className="text-sm text-cream/70 mb-5 leading-relaxed">
-                            Reserva online con {profesional.titulo} {profesional.nombre}. La reserva no tiene costo.
+                            {profesional.agendaUrl.includes("clinios.cl")
+                                ? `Reserva online con ${`${profesional.titulo} ${profesional.nombre}`.trim()}.`
+                                : `Escríbenos por WhatsApp y coordinamos tu hora con ${`${profesional.titulo} ${profesional.nombre}`.trim()}.`}
                         </p>
                         <a
                             href={profesional.agendaUrl && profesional.agendaUrl.includes("clinios.cl") ? "#agendar" : `https://wa.me/56982028473?text=${encodeURIComponent(`Hola, quiero agendar con ${profesional.titulo} ${profesional.nombre} ${profesional.apellido} en Clínica CIALO.`)}`}
@@ -370,9 +372,11 @@ export default function ProfesionalProfile({
                                     <span className="font-semibold text-ink text-sm">
                                         {idioma.idioma}
                                     </span>
-                                    <span className="text-xs text-olive bg-white border border-sand px-3 py-1 rounded-full">
-                                        {idioma.nivel}
-                                    </span>
+                                    {idioma.nivel && (
+                                        <span className="text-xs text-olive bg-white border border-sand px-3 py-1 rounded-full">
+                                            {idioma.nivel}
+                                        </span>
+                                    )}
                                 </div>
                             ))}
                         </div>

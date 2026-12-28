@@ -1149,6 +1149,52 @@ Su práctica clínica se sustenta en una evaluación integral e individualizada 
             keywords: ["podologa los angeles", "podologia los angeles", "uña encarnada los angeles", "pie diabetico", "onicomicosis"]
         }
     },
+    {
+        id: "maricel-munoz",
+        nombre: "Maricel",
+        apellido: "Muñoz Ríos",
+        titulo: "Dra.",
+        subtitulo: "Cirujana General",
+        categoria: "Cirugía General",
+        imagen: "/profesionales/clinica-cialo_Maricel_Munoz.webp",
+        agendaUrl: "https://reservas.clinios.cl/cialo/reservar/maricel-munoz",
+        agendaNotice: "Consulta de Cirugía",
+        // Solo credenciales verificadas (título, especialidad, registro y genética clínica).
+        // PENDIENTE de diplomas: oncoplástica mamaria, senología y medicina estética.
+        // PENDIENTE de aprobación clínica: listado de cirugías.
+        perfil: "La Dra. Maricel Muñoz es Médica Cirujana de la Universidad de La Frontera y especialista en Cirugía General de la Pontificia Universidad Católica de Chile. En Clínica CIALO atiende consultas de cirugía general, cirugía mamaria, medicina y cirugía estética, y consejería genética oncológica. Es fundadora de la Fundación Vuelve Mujer y creadora del programa Una Aréola para Ti, que apoya a mujeres operadas de cáncer de mama con reconstrucción y tatuaje de pezón y aréola. En 2023 fue reconocida entre las 100 Mujeres Líderes de Chile.",
+        ubicacion: { titulo: "Clínica Cialo", descripcion: "Bulnes 220, Of. 509, Los Ángeles, Región del Biobío, Chile." },
+        certificaciones: [
+            { nombre: "Especialista en Cirugía General", descripcion: "Pontificia Universidad Católica de Chile (2016)." },
+            { nombre: "Registro Nacional de Prestadores", descripcion: "Superintendencia de Salud · N° 61285." },
+            { nombre: "Experto Universitario en Genética Clínica", descripcion: "Universidad Internacional de La Rioja (UNIR), España." },
+        ],
+        habilidades: ["CIRUGÍA GENERAL", "CIRUGÍA MAMARIA", "MEDICINA Y CIRUGÍA ESTÉTICA", "CONSEJERÍA GENÉTICA ONCOLÓGICA", "TELECONSULTA"],
+        idiomas: [
+            { idioma: "Español", nivel: "Nativo" },
+            { idioma: "Inglés", nivel: "" },
+            { idioma: "Portugués", nivel: "Básico" },
+        ],
+        trayectoria: [
+            { lugar: "Clínica Cialo, Los Ángeles", periodo: "2026 - Presente", descripcion: "Consultas de cirugía." },
+            { lugar: "Fundación Vuelve Mujer", periodo: "Actualidad", descripcion: "Fundadora. Apoyo a mujeres con cáncer de mama y programa Una Aréola para Ti." },
+        ],
+        formacion: [
+            { titulo: "Especialidad en Cirugía General", badge: "PUC", descripcion: "Pontificia Universidad Católica de Chile (2013 - 2016)." },
+            { titulo: "Médico Cirujano", badge: "UFRO", descripcion: "Universidad de La Frontera, Temuco (2008)." },
+        ],
+        especializaciones: [
+            { titulo: "Cirugía General", descripcion: "Evaluación quirúrgica, solicitud de exámenes y orientación diagnóstica. También en modalidad online." },
+            { titulo: "Consulta de Cirugía Mamaria", descripcion: "Evaluación de motivos de consulta mamarios, estéticos y no estéticos." },
+            { titulo: "Medicina y Cirugía Estética", descripcion: "Evaluación personalizada para definir el tratamiento adecuado." },
+            { titulo: "Consejería Genética Oncológica", descripcion: "Consulta de una hora para orientar sobre el riesgo hereditario de cáncer." },
+        ],
+        seo: {
+            metaTitle: "Dra. Maricel Muñoz | Cirujana General en Los Ángeles | Clínica CIALO",
+            metaDescription: "Cirujana General en Los Ángeles, Biobío. Consultas de cirugía general, cirugía mamaria, estética y consejería genética oncológica en Clínica CIALO.",
+            keywords: ["cirujano general los angeles", "cirujana los angeles", "consulta cirugia mamaria los angeles", "consejeria genetica oncologica", "maricel muñoz"],
+        },
+    },
 ];
 
 export const getProfesionalById = (id: string): Profesional | undefined => {
